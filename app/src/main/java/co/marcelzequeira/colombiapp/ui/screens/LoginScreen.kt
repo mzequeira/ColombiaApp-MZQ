@@ -29,6 +29,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +56,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.marcelzequeira.colombiapp.ui.theme.AppBackground
+import co.marcelzequeira.colombiapp.ui.theme.BrandGreenDark
+import co.marcelzequeira.colombiapp.ui.theme.BrandGreenLight
 import co.marcelzequeira.colombiapp.ui.theme.BrandPurple
 import co.marcelzequeira.colombiapp.ui.theme.BrandPurpleBorder
 import co.marcelzequeira.colombiapp.ui.theme.BrandPurpleLight
@@ -65,12 +68,18 @@ import co.marcelzequeira.colombiapp.ui.theme.TextSecondary
 
 @Composable
 fun LoginScreen(
-    onLoginClick: () -> Unit,
+    onLoginClick: (email: String, password: String) -> Unit,
     onNavigateToRegister: () -> Unit,
+    onForgotPasswordClick: (email: String) -> Unit = {},
+    onGoogleSignInClick: () -> Unit = {},
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    infoMessage: String? = null,
+    onDismissMessage: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    var email by remember { mutableStateOf("camila.rojas@rutasdelsur.co") }
-    var password by remember { mutableStateOf("••••••••••••") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
     Box(
@@ -146,6 +155,42 @@ fun LoginScreen(
                         .padding(20.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
+                    if (errorMessage != null) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFFEE2E2))
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                text = errorMessage,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF991B1B)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+
+                    if (infoMessage != null) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(BrandGreenLight)
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                text = infoMessage,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = BrandGreenDark
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+
                     // Email Field
                     Text(
                         text = "Correo electrónico",
@@ -156,8 +201,18 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it },
+                        onValueChange = {
+                            email = it
+                            onDismissMessage()
+                        },
                         modifier = Modifier.fillMaxWidth(),
+                        placeholder = {
+                            Text(
+                                text = "camila.rojas@rutasdelsur.co",
+                                fontSize = 14.sp,
+                                color = TextSecondary
+                            )
+                        },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Email,
@@ -171,7 +226,8 @@ fun LoginScreen(
                             focusedBorderColor = BrandPurple,
                             unfocusedBorderColor = CardBorder
                         ),
-                        singleLine = true
+                        singleLine = true,
+                        enabled = !isLoading
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -193,14 +249,26 @@ fun LoginScreen(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = BrandPurple,
-                            modifier = Modifier.clickable { }
+                            modifier = Modifier.clickable(enabled = !isLoading) {
+                                onForgotPasswordClick(email)
+                            }
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = {
+                            password = it
+                            onDismissMessage()
+                        },
                         modifier = Modifier.fillMaxWidth(),
+                        placeholder = {
+                            Text(
+                                text = "••••••••••••",
+                                fontSize = 14.sp,
+                                color = TextSecondary
+                            )
+                        },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Lock,
@@ -225,26 +293,36 @@ fun LoginScreen(
                             focusedBorderColor = BrandPurple,
                             unfocusedBorderColor = CardBorder
                         ),
-                        singleLine = true
+                        singleLine = true,
+                        enabled = !isLoading
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
 
                     // Iniciar sesión button
                     Button(
-                        onClick = onLoginClick,
+                        onClick = { onLoginClick(email, password) },
+                        enabled = !isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp),
                         shape = RoundedCornerShape(25.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPurple)
                     ) {
-                        Text(
-                            text = "Iniciar sesión",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
+                        if (isLoading) {
+                            CircularProgressIndicator(
+                                color = Color.White,
+                                modifier = Modifier.size(22.dp),
+                                strokeWidth = 2.5.dp
+                            )
+                        } else {
+                            Text(
+                                text = "Iniciar sesión",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(20.dp))
@@ -274,7 +352,8 @@ fun LoginScreen(
 
                     // Google Login button
                     OutlinedButton(
-                        onClick = onLoginClick,
+                        onClick = onGoogleSignInClick,
+                        enabled = !isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp),
@@ -328,7 +407,7 @@ fun LoginScreen(
                     },
                     fontSize = 13.sp,
                     color = TextSecondary,
-                    modifier = Modifier.clickable { onNavigateToRegister() }
+                    modifier = Modifier.clickable(enabled = !isLoading) { onNavigateToRegister() }
                 )
             }
         }
@@ -339,6 +418,6 @@ fun LoginScreen(
 @Composable
 fun LoginScreenPreview() {
     ColombiappTheme {
-        LoginScreen(onLoginClick = {}, onNavigateToRegister = {})
+        LoginScreen(onLoginClick = { _, _ -> }, onNavigateToRegister = {})
     }
 }

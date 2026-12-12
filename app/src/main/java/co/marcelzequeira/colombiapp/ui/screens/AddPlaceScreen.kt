@@ -26,6 +26,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -62,29 +63,67 @@ import co.marcelzequeira.colombiapp.ui.theme.CardBorder
 import co.marcelzequeira.colombiapp.ui.theme.ColombiappTheme
 import co.marcelzequeira.colombiapp.ui.theme.TextPrimary
 import co.marcelzequeira.colombiapp.ui.theme.TextSecondary
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun AddPlaceScreen(
     onNavigate: (AppRoutes) -> Unit,
-    onSavePlace: () -> Unit,
+    onSavePlace: (
+        title: String,
+        department: String,
+        municipality: String,
+        category: String,
+        dateInput: String,
+        description: String
+    ) -> Unit,
+    visitedDepartmentsCount: Int = 6,
+    isSaving: Boolean = false,
+    errorMessage: String? = null,
+    onDismissError: () -> Unit = {},
+    onLogoutClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    var name by remember { mutableStateOf("Ej. Caño Cristales") }
+    val today = remember { LocalDate.now() }
+    val dateFormatter = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy") }
+    val shortChipFormatter = remember { DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es-CO")) }
+    val todayChipLabel = remember { "Hoy (${today.format(shortChipFormatter).replace(".", "")})" }
+
+    var name by remember { mutableStateOf("") }
     var department by remember { mutableStateOf("Meta") }
-    var municipality by remember { mutableStateOf("La Macarena") }
+    var municipality by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("Naturaleza") }
-    var selectedDateQuick by remember { mutableStateOf("Hoy (11 dic)") }
-    var dateText by remember { mutableStateOf("11/12/2026") }
+    var selectedDateQuick by remember { mutableStateOf(todayChipLabel) }
+    var dateText by remember { mutableStateOf(today.format(dateFormatter)) }
     var notes by remember { mutableStateOf("") }
 
     var deptDropdownExpanded by remember { mutableStateOf(false) }
 
     val categories = listOf("Naturaleza", "Pueblos", "Cultura", "Gastronomía")
-    val departmentsList = listOf("Meta", "Quindío", "Bolívar", "Boyacá", "Antioquia", "Cundinamarca")
+    val departmentsList = listOf(
+        "Meta",
+        "Quindío",
+        "Bolívar",
+        "Boyacá",
+        "Antioquia",
+        "Cundinamarca",
+        "Valle del Cauca",
+        "Santander",
+        "Magdalena",
+        "Nariño",
+        "Amazonas",
+        "Chocó"
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { AppHeader() },
+        topBar = {
+            AppHeader(
+                departmentCount = "$visitedDepartmentsCount / 32 dptos",
+                onLogoutClick = onLogoutClick
+            )
+        },
         bottomBar = { AppBottomNavigation(currentRoute = AppRoutes.AddPlace, onNavigate = onNavigate) },
         containerColor = AppBackground
     ) { innerPadding ->
@@ -128,6 +167,24 @@ fun AddPlaceScreen(
                         .padding(20.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
+                    if (errorMessage != null) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFFEE2E2))
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                text = errorMessage,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF991B1B)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+
                     // Dotted Photo Upload Box
                     Box(
                         modifier = Modifier
@@ -185,14 +242,19 @@ fun AddPlaceScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = name,
-                        onValueChange = { name = it },
+                        onValueChange = {
+                            name = it
+                            onDismissError()
+                        },
+                        placeholder = { Text("Ej. Caño Cristales", fontSize = 14.sp, color = TextSecondary) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = BrandPurple,
                             unfocusedBorderColor = CardBorder
                         ),
-                        singleLine = true
+                        singleLine = true,
+                        enabled = !isSaving
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -216,11 +278,12 @@ fun AddPlaceScreen(
                                     value = department,
                                     onValueChange = {},
                                     readOnly = true,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { deptDropdownExpanded = true },
+                                    modifier = Modifier.fillMaxWidth(),
                                     trailingIcon = {
-                                        IconButton(onClick = { deptDropdownExpanded = true }) {
+                                        IconButton(
+                                            onClick = { deptDropdownExpanded = true },
+                                            enabled = !isSaving
+                                        ) {
                                             Icon(
                                                 imageVector = Icons.Default.ArrowDropDown,
                                                 contentDescription = null,
@@ -232,7 +295,14 @@ fun AddPlaceScreen(
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedBorderColor = BrandPurple,
                                         unfocusedBorderColor = CardBorder
-                                    )
+                                    ),
+                                    enabled = !isSaving
+                                )
+
+                                Box(
+                                    modifier = Modifier
+                                        .matchParentSize()
+                                        .clickable(enabled = !isSaving) { deptDropdownExpanded = true }
                                 )
 
                                 DropdownMenu(
@@ -263,14 +333,19 @@ fun AddPlaceScreen(
                             Spacer(modifier = Modifier.height(6.dp))
                             OutlinedTextField(
                                 value = municipality,
-                                onValueChange = { municipality = it },
+                                onValueChange = {
+                                    municipality = it
+                                    onDismissError()
+                                },
+                                placeholder = { Text("Ej. La Macarena", fontSize = 14.sp, color = TextSecondary) },
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = BrandPurple,
                                     unfocusedBorderColor = CardBorder
                                 ),
-                                singleLine = true
+                                singleLine = true,
+                                enabled = !isSaving
                             )
                         }
                     }
@@ -333,11 +408,15 @@ fun AddPlaceScreen(
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        listOf("Hoy (11 dic)", "Ayer").forEach { opt ->
+                        listOf(todayChipLabel, "Ayer").forEach { opt ->
                             val isSelected = opt == selectedDateQuick
                             FilterChip(
                                 selected = isSelected,
-                                onClick = { selectedDateQuick = opt },
+                                onClick = {
+                                    selectedDateQuick = opt
+                                    val chosenDate = if (opt == "Ayer") today.minusDays(1) else today
+                                    dateText = chosenDate.format(dateFormatter)
+                                },
                                 label = {
                                     Text(
                                         text = opt,
@@ -381,7 +460,8 @@ fun AddPlaceScreen(
                             focusedBorderColor = BrandPurple,
                             unfocusedBorderColor = CardBorder
                         ),
-                        singleLine = true
+                        singleLine = true,
+                        enabled = !isSaving
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -404,26 +484,45 @@ fun AddPlaceScreen(
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = BrandPurple,
                             unfocusedBorderColor = CardBorder
-                        )
+                        ),
+                        enabled = !isSaving
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
 
                     // Button: Guardar lugar en mi bitácora
                     Button(
-                        onClick = onSavePlace,
+                        onClick = {
+                            onSavePlace(
+                                name,
+                                department,
+                                municipality,
+                                selectedCategory,
+                                dateText,
+                                notes
+                            )
+                        },
+                        enabled = !isSaving,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp),
                         shape = RoundedCornerShape(25.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPurple)
                     ) {
-                        Text(
-                            text = "Guardar lugar en mi bitácora",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
+                        if (isSaving) {
+                            CircularProgressIndicator(
+                                color = Color.White,
+                                modifier = Modifier.size(22.dp),
+                                strokeWidth = 2.5.dp
+                            )
+                        } else {
+                            Text(
+                                text = "Guardar lugar en mi bitácora",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
                     }
                 }
             }
@@ -435,6 +534,6 @@ fun AddPlaceScreen(
 @Composable
 fun AddPlaceScreenPreview() {
     ColombiappTheme {
-        AddPlaceScreen(onNavigate = {}, onSavePlace = {})
+        AddPlaceScreen(onNavigate = {}, onSavePlace = { _, _, _, _, _, _ -> })
     }
 }

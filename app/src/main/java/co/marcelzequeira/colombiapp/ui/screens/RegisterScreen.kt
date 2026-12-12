@@ -19,15 +19,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -64,12 +65,15 @@ import co.marcelzequeira.colombiapp.ui.theme.TextSecondary
 
 @Composable
 fun RegisterScreen(
-    onRegisterClick: () -> Unit,
+    onRegisterClick: (name: String, email: String, department: String, password: String) -> Unit,
     onNavigateToLogin: () -> Unit,
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onDismissMessage: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    var name by remember { mutableStateOf("Camila Rojas") }
-    var email by remember { mutableStateOf("camila@rutasdelsur.co") }
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
     var department by remember { mutableStateOf("Cundinamarca (Bogotá D.C.)") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -82,7 +86,9 @@ fun RegisterScreen(
         "Quindío",
         "Bolívar",
         "Boyacá",
-        "Santander"
+        "Santander",
+        "Meta",
+        "Magdalena"
     )
 
     Box(
@@ -107,6 +113,7 @@ fun RegisterScreen(
             ) {
                 IconButton(
                     onClick = onNavigateToLogin,
+                    enabled = !isLoading,
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
@@ -180,6 +187,24 @@ fun RegisterScreen(
                         .padding(20.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
+                    if (errorMessage != null) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFFEE2E2))
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                text = errorMessage,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF991B1B)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+
                     // Full Name Field
                     Text(
                         text = "Nombre completo",
@@ -190,7 +215,10 @@ fun RegisterScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = name,
-                        onValueChange = { name = it },
+                        onValueChange = {
+                            name = it
+                            onDismissMessage()
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text("Ej. Camila Rojas", fontSize = 14.sp, color = TextSecondary) },
                         shape = RoundedCornerShape(12.dp),
@@ -198,7 +226,8 @@ fun RegisterScreen(
                             focusedBorderColor = BrandPurple,
                             unfocusedBorderColor = CardBorder
                         ),
-                        singleLine = true
+                        singleLine = true,
+                        enabled = !isLoading
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -213,8 +242,12 @@ fun RegisterScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it },
+                        onValueChange = {
+                            email = it
+                            onDismissMessage()
+                        },
                         modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("camila@rutasdelsur.co", fontSize = 14.sp, color = TextSecondary) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Email,
@@ -228,7 +261,8 @@ fun RegisterScreen(
                             focusedBorderColor = BrandPurple,
                             unfocusedBorderColor = CardBorder
                         ),
-                        singleLine = true
+                        singleLine = true,
+                        enabled = !isLoading
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -246,11 +280,12 @@ fun RegisterScreen(
                             value = department,
                             onValueChange = {},
                             readOnly = true,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { dropdownExpanded = true },
+                            modifier = Modifier.fillMaxWidth(),
                             trailingIcon = {
-                                IconButton(onClick = { dropdownExpanded = true }) {
+                                IconButton(
+                                    onClick = { dropdownExpanded = true },
+                                    enabled = !isLoading
+                                ) {
                                     Icon(
                                         imageVector = Icons.Default.ArrowDropDown,
                                         contentDescription = null,
@@ -262,7 +297,14 @@ fun RegisterScreen(
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = BrandPurple,
                                 unfocusedBorderColor = CardBorder
-                            )
+                            ),
+                            enabled = !isLoading
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .clickable(enabled = !isLoading) { dropdownExpanded = true }
                         )
 
                         DropdownMenu(
@@ -294,7 +336,10 @@ fun RegisterScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = {
+                            password = it
+                            onDismissMessage()
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text("Mínimo 8 caracteres", fontSize = 14.sp, color = TextSecondary) },
                         leadingIcon = {
@@ -321,7 +366,8 @@ fun RegisterScreen(
                             focusedBorderColor = BrandPurple,
                             unfocusedBorderColor = CardBorder
                         ),
-                        singleLine = true
+                        singleLine = true,
+                        enabled = !isLoading
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
@@ -336,19 +382,28 @@ fun RegisterScreen(
 
                     // Crear cuenta button
                     Button(
-                        onClick = onRegisterClick,
+                        onClick = { onRegisterClick(name, email, department, password) },
+                        enabled = !isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp),
                         shape = RoundedCornerShape(25.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPurple)
                     ) {
-                        Text(
-                            text = "Crear cuenta",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
+                        if (isLoading) {
+                            CircularProgressIndicator(
+                                color = Color.White,
+                                modifier = Modifier.size(22.dp),
+                                strokeWidth = 2.5.dp
+                            )
+                        } else {
+                            Text(
+                                text = "Crear cuenta",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
                     }
                 }
             }
@@ -369,7 +424,7 @@ fun RegisterScreen(
                     },
                     fontSize = 13.sp,
                     color = TextSecondary,
-                    modifier = Modifier.clickable { onNavigateToLogin() }
+                    modifier = Modifier.clickable(enabled = !isLoading) { onNavigateToLogin() }
                 )
             }
         }
@@ -380,6 +435,6 @@ fun RegisterScreen(
 @Composable
 fun RegisterScreenPreview() {
     ColombiappTheme {
-        RegisterScreen(onRegisterClick = {}, onNavigateToLogin = {})
+        RegisterScreen(onRegisterClick = { _, _, _, _ -> }, onNavigateToLogin = {})
     }
 }

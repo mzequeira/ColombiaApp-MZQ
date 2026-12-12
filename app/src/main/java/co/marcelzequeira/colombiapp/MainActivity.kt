@@ -7,6 +7,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -19,6 +22,9 @@ import co.marcelzequeira.colombiapp.ui.screens.MyPlacesScreen
 import co.marcelzequeira.colombiapp.ui.screens.RegisterScreen
 import co.marcelzequeira.colombiapp.ui.theme.AppBackground
 import co.marcelzequeira.colombiapp.ui.theme.ColombiappTheme
+import co.marcelzequeira.colombiapp.ui.viewmodel.AuthViewModel
+import co.marcelzequeira.colombiapp.ui.viewmodel.PlacesViewModel
+import org.koin.androidx.compose.koinViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,36 +44,92 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun ColombiappNavigation() {
+fun ColombiappNavigation(
+    authViewModel: AuthViewModel = koinViewModel(),
+    placesViewModel: PlacesViewModel = koinViewModel()
+) {
     val navController = rememberNavController()
+    val authState by authViewModel.uiState.collectAsState()
+    val placesState by placesViewModel.uiState.collectAsState()
+
+    val startDestination: AppRoutes = if (authViewModel.isUserLoggedIn) {
+        AppRoutes.ExploreMap
+    } else {
+        AppRoutes.Login
+    }
+
+    LaunchedEffect(authState.isAuthenticated) {
+        if (authState.isAuthenticated) {
+            placesViewModel.refresh()
+        }
+    }
+
+    val handleLogout: () -> Unit = {
+        authViewModel.signOut()
+        navController.navigate(AppRoutes.Login) {
+            popUpTo(0) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
 
     NavHost(
         navController = navController,
-        startDestination = AppRoutes.Login
+        startDestination = startDestination
     ) {
         composable<AppRoutes.Login> {
-            LoginScreen(
-                onLoginClick = {
+            LaunchedEffect(authState.isAuthenticated) {
+                if (authState.isAuthenticated) {
                     navController.navigate(AppRoutes.ExploreMap) {
                         popUpTo(AppRoutes.Login) { inclusive = true }
+                        launchSingleTop = true
                     }
+                }
+            }
+
+            LoginScreen(
+                onLoginClick = { email, password ->
+                    authViewModel.signIn(email, password)
                 },
                 onNavigateToRegister = {
+                    authViewModel.clearMessages()
                     navController.navigate(AppRoutes.Register)
-                }
+                },
+                onForgotPasswordClick = { email ->
+                    authViewModel.sendPasswordReset(email)
+                },
+                onGoogleSignInClick = {
+                    authViewModel.showInfoMessage(
+                        "Configura un cliente OAuth Web en Firebase Console para habilitar el acceso con Google."
+                    )
+                },
+                isLoading = authState.isLoading,
+                errorMessage = authState.errorMessage,
+                infoMessage = authState.infoMessage,
+                onDismissMessage = { authViewModel.clearMessages() }
             )
         }
 
         composable<AppRoutes.Register> {
-            RegisterScreen(
-                onRegisterClick = {
+            LaunchedEffect(authState.isAuthenticated) {
+                if (authState.isAuthenticated) {
                     navController.navigate(AppRoutes.ExploreMap) {
                         popUpTo(AppRoutes.Login) { inclusive = true }
+                        launchSingleTop = true
                     }
+                }
+            }
+
+            RegisterScreen(
+                onRegisterClick = { name, email, department, password ->
+                    authViewModel.register(name, email, department, password)
                 },
                 onNavigateToLogin = {
+                    authViewModel.clearMessages()
                     navController.popBackStack()
-                }
+                },
+                isLoading = authState.isLoading,
+                errorMessage = authState.errorMessage,
+                onDismissMessage = { authViewModel.clearMessages() }
             )
         }
 
@@ -81,7 +143,11 @@ fun ColombiappNavigation() {
                             restoreState = true
                         }
                     }
-                }
+                },
+                departments = placesState.departmentSummaries,
+                visitedDepartmentsCount = placesState.visitedDepartmentsCount,
+                totalPlacesCount = placesState.totalPlacesCount,
+                onLogoutClick = handleLogout
             )
         }
 
@@ -95,11 +161,25 @@ fun ColombiappNavigation() {
                             restoreState = true
                         }
                     }
-                }
+                },
+                places = placesState.places,
+                visitedDepartmentsCount = placesState.visitedDepartmentsCount,
+                onLogoutClick = handleLogout
             )
         }
 
         composable<AppRoutes.AddPlace> {
+            LaunchedEffect(placesState.saveSuccess) {
+                if (placesState.saveSuccess) {
+                    placesViewModel.consumeSaveSuccess()
+                    navController.navigate(AppRoutes.MyPlaces) {
+                        popUpTo(AppRoutes.ExploreMap) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            }
+
             AddPlaceScreen(
                 onNavigate = { targetRoute ->
                     if (targetRoute != AppRoutes.AddPlace) {
@@ -110,13 +190,21 @@ fun ColombiappNavigation() {
                         }
                     }
                 },
-                onSavePlace = {
-                    navController.navigate(AppRoutes.MyPlaces) {
-                        popUpTo(AppRoutes.ExploreMap) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
+                onSavePlace = { title, department, municipality, category, dateInput, description ->
+                    placesViewModel.savePlace(
+                        title = title,
+                        department = department,
+                        municipality = municipality,
+                        category = category,
+                        dateInput = dateInput,
+                        description = description
+                    )
+                },
+                visitedDepartmentsCount = placesState.visitedDepartmentsCount,
+                isSaving = placesState.isSaving,
+                errorMessage = placesState.errorMessage,
+                onDismissError = { placesViewModel.clearError() },
+                onLogoutClick = handleLogout
             )
         }
     }

@@ -1,6 +1,5 @@
 package co.marcelzequeira.colombiapp.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -57,20 +56,33 @@ import co.marcelzequeira.colombiapp.ui.theme.TextSecondary
 @Composable
 fun ExploreMapScreen(
     onNavigate: (AppRoutes) -> Unit,
+    departments: List<DepartmentSummary> = sampleDepartments,
+    visitedDepartmentsCount: Int = departments.size,
+    totalPlacesCount: Int = departments.sumOf { it.placeCount },
+    onLogoutClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var selectedRegion by remember { mutableStateOf("Todas") }
     val regions = listOf("Todas", "Andina", "Caribe", "Pacífica", "Amazonía", "Orinoquía")
 
     val filteredDepartments = if (selectedRegion == "Todas") {
-        sampleDepartments
+        departments
     } else {
-        sampleDepartments.filter { it.region == selectedRegion }
+        departments.filter { it.region == selectedRegion }
     }
+
+    val placeWord = if (totalPlacesCount == 1) "lugar" else "lugares"
+    val deptWord = if (visitedDepartmentsCount == 1) "departamento" else "departamentos"
+    val visitWord = if (totalPlacesCount == 1) "visita" else "visitas"
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { AppHeader() },
+        topBar = {
+            AppHeader(
+                departmentCount = "$visitedDepartmentsCount / 32 dptos",
+                onLogoutClick = onLogoutClick
+            )
+        },
         bottomBar = { AppBottomNavigation(currentRoute = AppRoutes.ExploreMap, onNavigate = onNavigate) },
         containerColor = AppBackground
     ) { innerPadding ->
@@ -96,9 +108,9 @@ fun ExploreMapScreen(
                 text = buildAnnotatedString {
                     append("Has registrado ")
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = TextPrimary)) {
-                        append("14 lugares")
+                        append("$totalPlacesCount $placeWord")
                     }
-                    append(" en 6 departamentos.")
+                    append(" en $visitedDepartmentsCount $deptWord.")
                 },
                 fontSize = 13.sp,
                 color = TextSecondary
@@ -138,7 +150,7 @@ fun ExploreMapScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "6 de 32",
+                                text = "$visitedDepartmentsCount de 32",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimary
@@ -153,7 +165,7 @@ fun ExploreMapScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "14 visitas",
+                                text = "$totalPlacesCount $visitWord",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = BrandGreenDark
@@ -213,21 +225,43 @@ fun ExploreMapScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Department Cards List
-            filteredDepartments.forEach { dept ->
-                DepartmentCard(dept = dept)
-                Spacer(modifier = Modifier.height(10.dp))
+            if (filteredDepartments.isEmpty()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
+                ) {
+                    Text(
+                        text = "Aún no tienes lugares registrados en esta región.",
+                        fontSize = 13.sp,
+                        color = TextSecondary,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            } else {
+                filteredDepartments.forEach { dept ->
+                    DepartmentCard(
+                        dept = dept,
+                        onClick = { onNavigate(AppRoutes.MyPlaces) }
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun DepartmentCard(dept: DepartmentSummary) {
+private fun DepartmentCard(
+    dept: DepartmentSummary,
+    onClick: () -> Unit
+) {
+    val placeWord = if (dept.placeCount == 1) "lugar" else "lugares"
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { },
+            .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
@@ -248,7 +282,7 @@ private fun DepartmentCard(dept: DepartmentSummary) {
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "${dept.placeCount} lugares · Última visita: ${dept.lastVisit}",
+                    text = "${dept.placeCount} $placeWord · Última visita: ${dept.lastVisit}",
                     fontSize = 12.sp,
                     color = TextSecondary
                 )

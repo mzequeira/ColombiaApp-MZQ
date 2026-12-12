@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "557789145237",
+    "project_id": "colombiaapp-6936a",
+    "storage_bucket": "colombiaapp-6936a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:557789145237:android:7291f3f81a2929fda7139c",
+        "android_client_info": {
+          "package_name": "co.marcelzequeira.colombiapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqgKh6F2aMuZxlqQelOE7-XqIVux4itDU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

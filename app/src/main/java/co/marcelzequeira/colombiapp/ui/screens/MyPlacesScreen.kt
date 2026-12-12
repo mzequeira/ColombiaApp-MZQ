@@ -51,7 +51,6 @@ import co.marcelzequeira.colombiapp.ui.components.AppHeader
 import co.marcelzequeira.colombiapp.ui.components.PlaceImagePlaceholder
 import co.marcelzequeira.colombiapp.ui.theme.AppBackground
 import co.marcelzequeira.colombiapp.ui.theme.BrandGreenDark
-import co.marcelzequeira.colombiapp.ui.theme.BrandGreenLight
 import co.marcelzequeira.colombiapp.ui.theme.BrandPurple
 import co.marcelzequeira.colombiapp.ui.theme.CardBorder
 import co.marcelzequeira.colombiapp.ui.theme.ColombiappTheme
@@ -61,13 +60,16 @@ import co.marcelzequeira.colombiapp.ui.theme.TextSecondary
 @Composable
 fun MyPlacesScreen(
     onNavigate: (AppRoutes) -> Unit,
+    places: List<PlaceItem> = samplePlaces,
+    visitedDepartmentsCount: Int = 6,
+    onLogoutClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("Todos") }
     val categories = listOf("Todos", "Naturaleza", "Pueblos", "Cultura", "Gastronomía")
 
-    val filteredPlaces = samplePlaces.filter { place ->
+    val filteredPlaces = places.filter { place ->
         val matchesSearch = place.title.contains(searchQuery, ignoreCase = true) ||
                 place.location.contains(searchQuery, ignoreCase = true) ||
                 place.description.contains(searchQuery, ignoreCase = true)
@@ -81,7 +83,12 @@ fun MyPlacesScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { AppHeader() },
+        topBar = {
+            AppHeader(
+                departmentCount = "$visitedDepartmentsCount / 32 dptos",
+                onLogoutClick = onLogoutClick
+            )
+        },
         bottomBar = { AppBottomNavigation(currentRoute = AppRoutes.MyPlaces, onNavigate = onNavigate) },
         containerColor = AppBackground
     ) { innerPadding ->
@@ -107,7 +114,7 @@ fun MyPlacesScreen(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${samplePlaces.size} recuerdos recientes guardados",
+                        text = "${places.size} recuerdos recientes guardados",
                         fontSize = 13.sp,
                         color = TextSecondary
                     )
@@ -207,33 +214,49 @@ fun MyPlacesScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Render Grouped List
-            groupedPlaces.forEach { (monthHeader, placesInMonth) ->
-                // Month Header
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(vertical = 6.dp)
+            if (groupedPlaces.isEmpty()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.CalendarToday,
-                        contentDescription = null,
-                        tint = BrandPurple,
-                        modifier = Modifier.size(16.dp)
-                    )
                     Text(
-                        text = monthHeader,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        text = "No hay lugares que coincidan con tu búsqueda.",
+                        fontSize = 13.sp,
+                        color = TextSecondary,
+                        modifier = Modifier.padding(16.dp)
                     )
                 }
+            } else {
+                // Render Grouped List
+                groupedPlaces.forEach { (monthHeader, placesInMonth) ->
+                    // Month Header
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(vertical = 6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CalendarToday,
+                            contentDescription = null,
+                            tint = BrandPurple,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = monthHeader,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                    }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                placesInMonth.forEach { place ->
-                    PlaceCard(place = place)
-                    Spacer(modifier = Modifier.height(16.dp))
+                    placesInMonth.forEach { place ->
+                        PlaceCard(place = place)
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
                 }
             }
         }
@@ -268,7 +291,8 @@ private fun PlaceCard(place: PlaceItem) {
                         text = place.title,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = TextPrimary,
+                        modifier = Modifier.weight(1f)
                     )
 
                     // Date Pill Tag
