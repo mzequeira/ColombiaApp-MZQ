@@ -1,25 +1,20 @@
 package co.marcelzequeira.colombiapp.navigation
 
+import kotlinx.serialization.Serializable
+
 sealed interface AppRoutes {
-    val route: String
+    @Serializable
+    data object Login : AppRoutes
 
-    data object Login : AppRoutes {
-        override val route: String = "login"
-    }
+    @Serializable
+    data object Register : AppRoutes
 
-    data object Register : AppRoutes {
-        override val route: String = "register"
-    }
+    @Serializable
+    data object ExploreMap : AppRoutes
 
-    data object ExploreMap : AppRoutes {
-        override val route: String = "explore_map"
-    }
+    @Serializable
+    data object MyPlaces : AppRoutes
 
-    data object MyPlaces : AppRoutes {
-        override val route: String = "my_places"
-    }
-
-    data object AddPlace : AppRoutes {
-        override val route: String = "add_place"
-    }
+    @Serializable
+    data object AddPlace : AppRoutes
 }

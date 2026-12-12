@@ -7,11 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import co.marcelzequeira.colombiapp.navigation.AppRoutes
 import co.marcelzequeira.colombiapp.ui.screens.AddPlaceScreen
 import co.marcelzequeira.colombiapp.ui.screens.ExploreMapScreen
@@ -40,39 +39,84 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun ColombiappNavigation() {
-    var currentScreen by remember { mutableStateOf<AppRoutes>(AppRoutes.Login) }
+    val navController = rememberNavController()
 
-    when (currentScreen) {
-        is AppRoutes.Login -> {
+    NavHost(
+        navController = navController,
+        startDestination = AppRoutes.Login
+    ) {
+        composable<AppRoutes.Login> {
             LoginScreen(
-                onLoginClick = { currentScreen = AppRoutes.ExploreMap },
-                onNavigateToRegister = { currentScreen = AppRoutes.Register }
+                onLoginClick = {
+                    navController.navigate(AppRoutes.ExploreMap) {
+                        popUpTo(AppRoutes.Login) { inclusive = true }
+                    }
+                },
+                onNavigateToRegister = {
+                    navController.navigate(AppRoutes.Register)
+                }
             )
         }
 
-        is AppRoutes.Register -> {
+        composable<AppRoutes.Register> {
             RegisterScreen(
-                onRegisterClick = { currentScreen = AppRoutes.ExploreMap },
-                onNavigateToLogin = { currentScreen = AppRoutes.Login }
+                onRegisterClick = {
+                    navController.navigate(AppRoutes.ExploreMap) {
+                        popUpTo(AppRoutes.Login) { inclusive = true }
+                    }
+                },
+                onNavigateToLogin = {
+                    navController.popBackStack()
+                }
             )
         }
 
-        is AppRoutes.ExploreMap -> {
+        composable<AppRoutes.ExploreMap> {
             ExploreMapScreen(
-                onNavigate = { currentScreen = it }
+                onNavigate = { targetRoute ->
+                    if (targetRoute != AppRoutes.ExploreMap) {
+                        navController.navigate(targetRoute) {
+                            popUpTo(AppRoutes.ExploreMap) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                }
             )
         }
 
-        is AppRoutes.MyPlaces -> {
+        composable<AppRoutes.MyPlaces> {
             MyPlacesScreen(
-                onNavigate = { currentScreen = it }
+                onNavigate = { targetRoute ->
+                    if (targetRoute != AppRoutes.MyPlaces) {
+                        navController.navigate(targetRoute) {
+                            popUpTo(AppRoutes.ExploreMap) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                }
             )
         }
 
-        is AppRoutes.AddPlace -> {
+        composable<AppRoutes.AddPlace> {
             AddPlaceScreen(
-                onNavigate = { currentScreen = it },
-                onSavePlace = { currentScreen = AppRoutes.MyPlaces }
+                onNavigate = { targetRoute ->
+                    if (targetRoute != AppRoutes.AddPlace) {
+                        navController.navigate(targetRoute) {
+                            popUpTo(AppRoutes.ExploreMap) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                },
+                onSavePlace = {
+                    navController.navigate(AppRoutes.MyPlaces) {
+                        popUpTo(AppRoutes.ExploreMap) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
             )
         }
     }
