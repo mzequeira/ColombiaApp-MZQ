@@ -29,15 +29,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import co.marcelzequeira.colombiapp.model.ScreenRoute
+import co.marcelzequeira.colombiapp.navigation.AppRoutes
 import co.marcelzequeira.colombiapp.ui.theme.BrandPurple
 import co.marcelzequeira.colombiapp.ui.theme.CardBorder
 import co.marcelzequeira.colombiapp.ui.theme.TextSecondary
 
 @Composable
 fun AppBottomNavigation(
-    currentRoute: ScreenRoute,
-    onNavigate: (ScreenRoute) -> Unit,
+    currentRoute: AppRoutes,
+    onNavigate: (AppRoutes) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -59,24 +59,24 @@ fun AppBottomNavigation(
                 label = "Mapa",
                 selectedIcon = Icons.Filled.Map,
                 unselectedIcon = Icons.Outlined.Map,
-                isSelected = currentRoute == ScreenRoute.EXPLORE_MAP,
-                onClick = { onNavigate(ScreenRoute.EXPLORE_MAP) }
+                isSelected = currentRoute == AppRoutes.ExploreMap,
+                onClick = { onNavigate(AppRoutes.ExploreMap) }
             )
 
             NavItem(
                 label = "Mis lugares",
                 selectedIcon = Icons.Filled.Bookmark,
                 unselectedIcon = Icons.Outlined.BookmarkBorder,
-                isSelected = currentRoute == ScreenRoute.MY_PLACES,
-                onClick = { onNavigate(ScreenRoute.MY_PLACES) }
+                isSelected = currentRoute == AppRoutes.MyPlaces,
+                onClick = { onNavigate(AppRoutes.MyPlaces) }
             )
 
             NavItem(
                 label = "Registrar",
                 selectedIcon = Icons.Filled.AddLocationAlt,
                 unselectedIcon = Icons.Outlined.AddLocationAlt,
-                isSelected = currentRoute == ScreenRoute.ADD_PLACE,
-                onClick = { onNavigate(ScreenRoute.ADD_PLACE) }
+                isSelected = currentRoute == AppRoutes.AddPlace,
+                onClick = { onNavigate(AppRoutes.AddPlace) }
             )
         }
     }

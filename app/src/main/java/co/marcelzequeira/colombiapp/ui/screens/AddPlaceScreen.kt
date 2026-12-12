@@ -49,7 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import co.marcelzequeira.colombiapp.model.ScreenRoute
+import co.marcelzequeira.colombiapp.navigation.AppRoutes
 import co.marcelzequeira.colombiapp.ui.components.AppBottomNavigation
 import co.marcelzequeira.colombiapp.ui.components.AppHeader
 import co.marcelzequeira.colombiapp.ui.theme.AppBackground
@@ -65,7 +65,7 @@ import co.marcelzequeira.colombiapp.ui.theme.TextSecondary
 
 @Composable
 fun AddPlaceScreen(
-    onNavigate: (ScreenRoute) -> Unit,
+    onNavigate: (AppRoutes) -> Unit,
     onSavePlace: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -85,7 +85,7 @@ fun AddPlaceScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = { AppHeader() },
-        bottomBar = { AppBottomNavigation(currentRoute = ScreenRoute.ADD_PLACE, onNavigate = onNavigate) },
+        bottomBar = { AppBottomNavigation(currentRoute = AppRoutes.AddPlace, onNavigate = onNavigate) },
         containerColor = AppBackground
     ) { innerPadding ->
         Column(

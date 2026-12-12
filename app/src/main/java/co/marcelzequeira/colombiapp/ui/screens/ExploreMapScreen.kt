@@ -41,8 +41,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.marcelzequeira.colombiapp.model.DepartmentSummary
-import co.marcelzequeira.colombiapp.model.ScreenRoute
 import co.marcelzequeira.colombiapp.model.sampleDepartments
+import co.marcelzequeira.colombiapp.navigation.AppRoutes
 import co.marcelzequeira.colombiapp.ui.components.AppBottomNavigation
 import co.marcelzequeira.colombiapp.ui.components.AppHeader
 import co.marcelzequeira.colombiapp.ui.components.ColombiaMapIllustration
@@ -56,7 +56,7 @@ import co.marcelzequeira.colombiapp.ui.theme.TextSecondary
 
 @Composable
 fun ExploreMapScreen(
-    onNavigate: (ScreenRoute) -> Unit,
+    onNavigate: (AppRoutes) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var selectedRegion by remember { mutableStateOf("Todas") }
@@ -71,7 +71,7 @@ fun ExploreMapScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = { AppHeader() },
-        bottomBar = { AppBottomNavigation(currentRoute = ScreenRoute.EXPLORE_MAP, onNavigate = onNavigate) },
+        bottomBar = { AppBottomNavigation(currentRoute = AppRoutes.ExploreMap, onNavigate = onNavigate) },
         containerColor = AppBackground
     ) { innerPadding ->
         Column(

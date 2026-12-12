@@ -6,13 +6,7 @@ import co.marcelzequeira.colombiapp.ui.theme.BrandGreenLight
 import co.marcelzequeira.colombiapp.ui.theme.BrandPurple
 import co.marcelzequeira.colombiapp.ui.theme.BrandPurpleLight
 
-enum class ScreenRoute {
-    LOGIN,
-    REGISTER,
-    EXPLORE_MAP,
-    MY_PLACES,
-    ADD_PLACE
-}
+
 
 data class PlaceItem(
     val id: String,

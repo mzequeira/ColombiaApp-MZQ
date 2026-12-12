@@ -44,8 +44,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.marcelzequeira.colombiapp.model.PlaceItem
-import co.marcelzequeira.colombiapp.model.ScreenRoute
 import co.marcelzequeira.colombiapp.model.samplePlaces
+import co.marcelzequeira.colombiapp.navigation.AppRoutes
 import co.marcelzequeira.colombiapp.ui.components.AppBottomNavigation
 import co.marcelzequeira.colombiapp.ui.components.AppHeader
 import co.marcelzequeira.colombiapp.ui.components.PlaceImagePlaceholder
@@ -60,7 +60,7 @@ import co.marcelzequeira.colombiapp.ui.theme.TextSecondary
 
 @Composable
 fun MyPlacesScreen(
-    onNavigate: (ScreenRoute) -> Unit,
+    onNavigate: (AppRoutes) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -82,7 +82,7 @@ fun MyPlacesScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = { AppHeader() },
-        bottomBar = { AppBottomNavigation(currentRoute = ScreenRoute.MY_PLACES, onNavigate = onNavigate) },
+        bottomBar = { AppBottomNavigation(currentRoute = AppRoutes.MyPlaces, onNavigate = onNavigate) },
         containerColor = AppBackground
     ) { innerPadding ->
         Column(
@@ -115,7 +115,7 @@ fun MyPlacesScreen(
 
                 // "+ Nuevo" Button
                 Button(
-                    onClick = { onNavigate(ScreenRoute.ADD_PLACE) },
+                    onClick = { onNavigate(AppRoutes.AddPlace) },
                     shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BrandGreenDark,

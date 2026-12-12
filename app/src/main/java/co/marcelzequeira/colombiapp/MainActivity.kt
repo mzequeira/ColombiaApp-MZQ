@@ -12,7 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import co.marcelzequeira.colombiapp.model.ScreenRoute
+import co.marcelzequeira.colombiapp.navigation.AppRoutes
 import co.marcelzequeira.colombiapp.ui.screens.AddPlaceScreen
 import co.marcelzequeira.colombiapp.ui.screens.ExploreMapScreen
 import co.marcelzequeira.colombiapp.ui.screens.LoginScreen
@@ -40,39 +40,39 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun ColombiappNavigation() {
-    var currentScreen by remember { mutableStateOf(ScreenRoute.LOGIN) }
+    var currentScreen by remember { mutableStateOf<AppRoutes>(AppRoutes.Login) }
 
     when (currentScreen) {
-        ScreenRoute.LOGIN -> {
+        is AppRoutes.Login -> {
             LoginScreen(
-                onLoginClick = { currentScreen = ScreenRoute.EXPLORE_MAP },
-                onNavigateToRegister = { currentScreen = ScreenRoute.REGISTER }
+                onLoginClick = { currentScreen = AppRoutes.ExploreMap },
+                onNavigateToRegister = { currentScreen = AppRoutes.Register }
             )
         }
 
-        ScreenRoute.REGISTER -> {
+        is AppRoutes.Register -> {
             RegisterScreen(
-                onRegisterClick = { currentScreen = ScreenRoute.EXPLORE_MAP },
-                onNavigateToLogin = { currentScreen = ScreenRoute.LOGIN }
+                onRegisterClick = { currentScreen = AppRoutes.ExploreMap },
+                onNavigateToLogin = { currentScreen = AppRoutes.Login }
             )
         }
 
-        ScreenRoute.EXPLORE_MAP -> {
+        is AppRoutes.ExploreMap -> {
             ExploreMapScreen(
                 onNavigate = { currentScreen = it }
             )
         }
 
-        ScreenRoute.MY_PLACES -> {
+        is AppRoutes.MyPlaces -> {
             MyPlacesScreen(
                 onNavigate = { currentScreen = it }
             )
         }
 
-        ScreenRoute.ADD_PLACE -> {
+        is AppRoutes.AddPlace -> {
             AddPlaceScreen(
                 onNavigate = { currentScreen = it },
-                onSavePlace = { currentScreen = ScreenRoute.MY_PLACES }
+                onSavePlace = { currentScreen = AppRoutes.MyPlaces }
             )
         }
     }
