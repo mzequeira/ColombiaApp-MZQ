@@ -5,12 +5,20 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import co.marcelzequeira.colombiapp.model.ScreenRoute
+import co.marcelzequeira.colombiapp.ui.screens.AddPlaceScreen
+import co.marcelzequeira.colombiapp.ui.screens.ExploreMapScreen
+import co.marcelzequeira.colombiapp.ui.screens.LoginScreen
+import co.marcelzequeira.colombiapp.ui.screens.MyPlacesScreen
+import co.marcelzequeira.colombiapp.ui.screens.RegisterScreen
+import co.marcelzequeira.colombiapp.ui.theme.AppBackground
 import co.marcelzequeira.colombiapp.ui.theme.ColombiappTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,11 +27,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ColombiappTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = AppBackground
+                ) {
+                    ColombiappNavigation()
                 }
             }
         }
@@ -31,17 +39,41 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun ColombiappNavigation() {
+    var currentScreen by remember { mutableStateOf(ScreenRoute.LOGIN) }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    ColombiappTheme {
-        Greeting("Android")
+    when (currentScreen) {
+        ScreenRoute.LOGIN -> {
+            LoginScreen(
+                onLoginClick = { currentScreen = ScreenRoute.EXPLORE_MAP },
+                onNavigateToRegister = { currentScreen = ScreenRoute.REGISTER }
+            )
+        }
+
+        ScreenRoute.REGISTER -> {
+            RegisterScreen(
+                onRegisterClick = { currentScreen = ScreenRoute.EXPLORE_MAP },
+                onNavigateToLogin = { currentScreen = ScreenRoute.LOGIN }
+            )
+        }
+
+        ScreenRoute.EXPLORE_MAP -> {
+            ExploreMapScreen(
+                onNavigate = { currentScreen = it }
+            )
+        }
+
+        ScreenRoute.MY_PLACES -> {
+            MyPlacesScreen(
+                onNavigate = { currentScreen = it }
+            )
+        }
+
+        ScreenRoute.ADD_PLACE -> {
+            AddPlaceScreen(
+                onNavigate = { currentScreen = it },
+                onSavePlace = { currentScreen = ScreenRoute.MY_PLACES }
+            )
+        }
     }
 }
